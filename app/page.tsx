@@ -1,18 +1,16 @@
 import Link from "next/link";
-const features=[
- ["রক্তদাতা খুঁজুন","রক্তের গ্রুপ, জেলা ও উপজেলা অনুযায়ী দাতা খোঁজার ব্যবস্থা।","/donors"],
- ["রক্তের আবেদন","প্রয়োজনীয় তথ্য দিয়ে রক্তের আবেদন জমা দিন।","/request-blood"],
- ["রিকোয়েস্ট বোর্ড","প্রকাশিত আবেদনগুলোর অবস্থা দেখুন।","/request-board"],
- ["জেলা ও উপজেলা","নিজ এলাকার শাখা, কার্যক্রম ও পরিসংখ্যান দেখুন।","/branches"],
- ["সদস্য র‍্যাংকিং","যাচাইকৃত অবদানের ভিত্তিতে র‍্যাংকিং।","/ranking"],
- ["সদস্য ড্যাশবোর্ড","প্রোফাইল, কার্যক্রম ও আবেদন পরিচালনা।","/member"]
+const services=[
+ {n:"01",title:"রক্তদাতা খুঁজুন",desc:"রক্তের গ্রুপ ও এলাকা অনুযায়ী যাচাইকৃত, সম্মতিদানকারী দাতা খোঁজার পরিকল্পনা।",href:"/donors",tag:"DONOR SEARCH"},
+ {n:"02",title:"রক্তের আবেদন",desc:"প্রয়োজনীয় রক্তের জন্য একটি আবেদন তৈরি ও তার অবস্থা অনুসরণ।",href:"/request-blood",tag:"BLOOD REQUEST"},
+ {n:"03",title:"আবেদন বোর্ড",desc:"চলমান আবেদন, দায়িত্ব নেওয়া এবং সম্পন্ন হওয়ার অবস্থা দেখা।",href:"/request-board",tag:"LIVE BOARD"},
+ {n:"04",title:"জেলা ও উপজেলা",desc:"বাংলাদেশের প্রতিটি জেলা ও উপজেলার জন্য আলাদা শাখা-পেজ।",href:"/branches",tag:"LOCAL NETWORK"},
+ {n:"05",title:"অবদান র‍্যাংকিং",desc:"যাচাইকৃত সম্পন্ন অবদান ও স্বেচ্ছাসেবার ভিত্তিতে স্বচ্ছ র‍্যাংকিং।",href:"/ranking",tag:"RECOGNITION"},
+ {n:"06",title:"সদস্য হোন",desc:"নিরাপদ যাচাই প্রক্রিয়ার মাধ্যমে নেটওয়ার্কে যোগ দেওয়ার তথ্য।",href:"/register",tag:"JOIN US"}
 ];
 export default function HomePage(){return <main>
- <section className="hero"><div className="container hero-grid"><div><span className="eyebrow">মানবতার বন্ধনে একসাথে</span>
- <h1>এক ফোঁটা রক্ত,<br/><span style={{color:"var(--red)"}}>বাঁচাতে পারে একটি জীবন।</span></h1>
- <p className="lead">LIFE BLOOD NETWORK স্বেচ্ছায় রক্তদাতা ও রক্তের প্রয়োজন থাকা মানুষের মধ্যে দায়িত্বশীল সংযোগ গড়ে তোলার একটি উদ্যোগ।</p>
- <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:24}}><Link className="btn" href="/donors">রক্তদাতা খুঁজুন</Link><Link className="btn btn-outline" href="/register">সদস্য হিসেবে যোগ দিন</Link></div></div>
- <div className="hero-card"><div className="drop">♥</div><h2 style={{textAlign:"center"}}>রক্তদানের মাধ্যমে পাশে দাঁড়ান</h2><p className="muted" style={{textAlign:"center"}}>দাতার সম্মতি, নিরাপত্তা এবং তথ্যের গোপনীয়তা আমাদের অগ্রাধিকার।</p></div></div></section>
- <section className="section"><div className="container"><div className="section-head"><div><span className="eyebrow">আমাদের সেবা</span><h2>একটি প্ল্যাটফর্মে প্রয়োজনীয় সেবা</h2><p className="muted">প্রতিটি বিভাগের জন্য আলাদা পেজ ও নিজস্ব কনটেন্ট তৈরি করা হবে।</p></div></div>
- <div className="grid">{features.map(([title,desc,href])=><article className="card" key={href}><h3>{title}</h3><p className="muted">{desc}</p><Link href={href} style={{color:"var(--red)",fontWeight:700}}>বিস্তারিত দেখুন →</Link></article>)}</div></div></section>
+ <section className="hero"><div className="container hero-grid"><div><span className="eyebrow">মানবতার জন্য একসাথে</span><h1>রক্তের প্রয়োজনে<br/><span style={{color:"var(--red)"}}>পাশে থাকুক মানুষ।</span></h1><p className="lead">LIFE BLOOD NETWORK — স্বেচ্ছায় রক্তদাতা, রক্তের প্রয়োজন এবং স্থানীয় স্বেচ্ছাসেবকদের দায়িত্বশীলভাবে যুক্ত করার একটি উদ্যোগ।</p><div className="hero-actions"><Link className="btn" href="/donors">রক্তদাতা খুঁজুন <span>↗</span></Link><Link className="btn btn-outline" href="/about">আমাদের সম্পর্কে</Link></div><div className="hero-note"><span className="pulse-dot"/> নিরাপত্তা, সম্মতি ও যাচাই—প্রথম অগ্রাধিকার</div></div><div className="hero-visual"><div className="visual-top"><span>DONATE BLOOD</span><span>♥</span></div><div className="blood-mark">♥</div><div className="visual-bottom"><strong>এক ফোঁটা রক্ত</strong><span>অনেক বড় আশার কারণ হতে পারে।</span></div><div className="floating-label">LIFE • CARE • HOPE</div></div></div></section>
+ <section className="trust-strip"><div className="container trust-grid"><div><b>০১</b><span>স্বেচ্ছায় অংশগ্রহণ</span></div><div><b>০২</b><span>যাচাইকৃত তথ্য</span></div><div><b>০৩</b><span>এলাকাভিত্তিক সহায়তা</span></div><div><b>০৪</b><span>গোপনীয়তার সম্মান</span></div></div></section>
+ <section className="section"><div className="container"><div className="section-head"><div><span className="eyebrow">PLATFORM SERVICES</span><h2>যে সেবাগুলো এক জায়গায়</h2><p className="muted">প্রতিটি বিভাগকে নিজস্ব কনটেন্ট ও আলাদা ল্যান্ডিং পেজ হিসেবে তৈরি করা হচ্ছে।</p></div><Link className="text-link" href="/about">উদ্যোগটি জানুন ↗</Link></div><div className="service-grid">{services.map(s=><Link className="service-card" href={s.href} key={s.href}><div className="service-meta"><span>{s.tag}</span><b>{s.n}</b></div><h3>{s.title}</h3><p>{s.desc}</p><span className="service-arrow">বিস্তারিত <b>↗</b></span></Link>)}</div></div></section>
+ <section className="section process-section"><div className="container process-grid"><div><span className="eyebrow">HOW IT WORKS</span><h2>সহজ ধাপে দায়িত্বশীল সংযোগ</h2><p className="muted">প্ল্যাটফর্মের লক্ষ্য শুধু যোগাযোগ করানো নয়—আবেদনের অবস্থা ও যাচাইয়ের স্বচ্ছতাও নিশ্চিত করা।</p></div><div className="steps"><div><b>১</b><section><h3>তথ্য দিন</h3><p>প্রয়োজনীয় তথ্য দিয়ে আবেদন বা সদস্য হওয়ার প্রক্রিয়া শুরু করুন।</p></section></div><div><b>২</b><section><h3>যাচাই ও সংযোগ</h3><p>এলাকার দায়িত্বপ্রাপ্ত দল তথ্য যাচাই করে উপযুক্ত সংযোগে সহায়তা করবে।</p></section></div><div><b>৩</b><section><h3>অবস্থা হালনাগাদ</h3><p>আবেদন গ্রহণ, অগ্রগতি ও সম্পন্ন হওয়ার অবস্থা আলাদা করে দেখানো হবে।</p></section></div></div></div></section>
+ <section className="closing-cta"><div className="container cta-inner"><div><span className="eyebrow">JOIN THE NETWORK</span><h2>মানবতার কাজে যুক্ত হোন</h2><p>আপনার স্বেচ্ছাসেবী অংশগ্রহণই এই উদ্যোগের শক্তি।</p></div><Link className="btn btn-light" href="/register">সদস্য হওয়ার তথ্য দেখুন ↗</Link></div></section>
  </main>}
