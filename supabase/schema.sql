@@ -149,3 +149,41 @@ language sql stable security definer set search_path = '' as $$
  group by p.district order by count(*) desc limit 64;
 $$;
 grant execute on function public.get_public_ranking() to anon,authenticated;
+
+
+-- Admin-only member review. Phone numbers are intentionally excluded.
+create or replace function public.list_admin_members()
+returns table (user_id uuid,full_name text,district text,upazila text,is_verified boolean,blood_group text)
+language sql stable security definer set search_path = '' as $$
+  select p.id,p.full_name,p.district,p.upazila,p.is_verified,d.blood_group
+  from public.profiles p left join public.donor_profiles d on d.user_id=p.id
+  where public.is_staff()
+  order by p.created_at desc limit 200;
+$$;
+grant execute on function public.list_admin_members() to authenticated;
+
+create or replace function public.set_member_verification(p_user_id uuid,p_verified boolean)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists(select 1 from public.profiles where id=auth.uid() and role='admin') then
+    raise exception 'Only an administrator can verify members';
+  end if;
+  update public.profiles set is_verified=p_verified,updated_at=now() where id=p_user_id;
+  return found;
+end;
+$$;
+grant execute on function public.set_member_verification(uuid,boolean) to authenticated;
+
+create or replace function public.record_verified_donation(p_donor_id uuid,p_donated_at date,p_request_id uuid default null)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare new_record_id uuid;
+begin
+  if not public.is_staff() then raise exception 'Staff permission required'; end if;
+  insert into public.donation_records(donor_id,request_id,donated_at,verified_by,verified_at)
+  values(p_donor_id,p_request_id,p_donated_at,auth.uid(),now())
+  returning id into new_record_id;
+  update public.donor_profiles set last_donation_date=p_donated_at,updated_at=now() where user_id=p_donor_id;
+  return new_record_id;
+end;
+$$;
+grant execute on function public.record_verified_donation(uuid,date,uuid) to authenticated;
