@@ -89,3 +89,41 @@ create policy "branches public read" on public.branches for select to anon, auth
 -- contact_phone. Public listing should later be exposed through a reviewed
 -- SECURITY INVOKER view that excludes phone numbers and exact addresses.
 -- Admin/moderator workflows require a separately reviewed role policy/RPC.
+
+
+-- Create a profile automatically after Supabase Auth signup. The role is
+-- always forced to 'member'; public signup cannot assign admin privileges.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, full_name, phone)
+  values (new.id, coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), 'New member'), nullif(new.raw_user_meta_data ->> 'phone', ''));
+  return new;
+end;
+$$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
+
+-- Public lookup exposes only consented, verified donors' display name and general area.
+create or replace function public.find_available_donors(p_blood_group text,p_district text,p_upazila text default null)
+returns table (display_name text,blood_group text,district text,upazila text)
+language sql stable security definer set search_path = '' as $$
+  select p.full_name,d.blood_group,p.district,p.upazila
+  from public.donor_profiles d join public.profiles p on p.id=d.user_id
+  where d.blood_group=p_blood_group and p.district=p_district
+    and (p_upazila is null or p.upazila=p_upazila)
+    and d.is_available=true and d.consent_public_listing=true and p.is_verified=true
+  order by p.full_name limit 50;
+$$;
+grant execute on function public.find_available_donors(text,text,text) to anon,authenticated;
+
+-- Staff role must be assigned manually by a trusted operator.
+create or replace function public.is_staff()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('moderator','admin'));
+$$;
+create policy "staff read profiles" on public.profiles for select to authenticated using (public.is_staff());
+create policy "staff read requests" on public.blood_requests for select to authenticated using (public.is_staff());
+create policy "staff update requests" on public.blood_requests for update to authenticated using (public.is_staff()) with check (public.is_staff());
+create policy "staff read donations" on public.donation_records for select to authenticated using (public.is_staff());
+create policy "staff verify donations" on public.donation_records for insert to authenticated with check (public.is_staff());
