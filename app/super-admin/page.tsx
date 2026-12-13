@@ -1,0 +1,3 @@
+import Link from "next/link";
+import SuperAdminPanel from "../../components/SuperAdminPanel";
+export default function SuperAdminPage(){return <main><section className="page-hero"><div className="container"><span className="eyebrow">ROOT CONTROL · SUPER ADMIN</span><h1>Super Admin Portal</h1><p className="lead">জেলা ও উপজেলা শাখা তৈরি, অ্যাডমিন নিয়োগ এবং শাখা অপসারণের কেন্দ্রীয় নিয়ন্ত্রণ।</p><span className="status-note">শুধু Super Admin প্রবেশ করতে পারবেন</span></div></section><section className="section"><div className="container"><SuperAdminPanel/><p className="muted"><Link href="/super-admin/login">Super Admin Login</Link></p></div></section></main>;}
