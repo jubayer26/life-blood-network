@@ -7,7 +7,7 @@ export default function RootLayout({children}:{children:React.ReactNode}) {
   <header className="site-header"><div className="container nav">
    <Link className="brand" href="/">♥ LIFE BLOOD NETWORK</Link>
    <nav className="nav-links" aria-label="প্রধান নেভিগেশন">
-    <Link href="/about">আমাদের সম্পর্কে</Link><Link href="/donors">রক্তদাতা খুঁজুন</Link><Link href="/request-blood">রক্তের আবেদন</Link><Link href="/request-board">রিকোয়েস্ট বোর্ড</Link><Link href="/ranking">র‍্যাংকিং</Link><Link className="btn" href="/register">সদস্য হোন</Link>
+    <Link href="/about">আমাদের সম্পর্কে</Link><Link href="/donors">রক্তদাতা খুঁজুন</Link><Link href="/request-blood">রক্তের আবেদন</Link><Link href="/request-board">রিকোয়েস্ট বোর্ড</Link><Link href="/ranking">র‍্যাংকিং</Link><Link href="/member">আমার অ্যাকাউন্ট</Link><Link href="/login">লগইন</Link><Link className="btn" href="/register">সদস্য হোন</Link>
    </nav></div></header>{children}
   <footer className="footer"><div className="container"><strong>♥ LIFE BLOOD NETWORK</strong><p className="muted">মানবতার সেবায়, স্বেচ্ছায় রক্তদাতাদের সংযোগ।</p><p className="muted">জরুরি চিকিৎসার ক্ষেত্রে হাসপাতাল ও চিকিৎসকের পরামর্শকে অগ্রাধিকার দিন।</p></div></footer>
  </body></html>;
