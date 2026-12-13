@@ -2,53 +2,57 @@
 
 বাংলাদেশভিত্তিক স্বেচ্ছায় রক্তদাতা ও রক্তের আবেদন ব্যবস্থাপনার প্ল্যাটফর্ম।
 
-## Stack
+## Technology
 - Next.js 15, React 19, TypeScript
 - Tailwind CSS 4
-- Supabase Auth + PostgreSQL integration scaffold
+- Supabase Auth + PostgreSQL + Row Level Security
 
-## UI routes
+## Main pages
 - / — Homepage
 - /about — About
-- /donors — Donor search form
-- /request-blood — Blood request form
-- /request-board — Request board
-- /register — Member registration form
-- /login — Sign-in preview
-- /member — Member dashboard preview
-- /admin — Admin dashboard preview
+- /donors — Consent-based verified donor search (Supabase RPC)
+- /request-blood — Authenticated blood request form
+- /request-board — Public request board without contact details
+- /register — Member registration and phone OTP request
+- /login — Phone OTP sign-in
+- /member — Member profile and donor consent settings
+- /admin — Role-checked admin request management
 - /branches — Division and district directory
 - /branches/[district] — District landing page
 - /branches/[district]/[upazila] — Upazila landing page
-- /ranking — Ranking page
+- /ranking — Aggregate verified donation ranking
 
-## Run locally
+## Local setup
 1. Install Node.js LTS.
 2. Run npm install.
 3. Copy .env.example to .env.local.
-4. Add Supabase project URL and anon key to .env.local.
-5. Run npm run dev and open http://localhost:3000.
+4. Create a Supabase project and add its URL and anon/public key to .env.local.
+5. Run supabase/schema.sql once in the Supabase SQL Editor.
+6. Enable Phone authentication and configure an SMS provider in Supabase Auth.
+7. Run npm run dev and open http://localhost:3000.
 
 Production build: npm run build.
 
-## Supabase setup
-1. Create a Supabase project.
-2. Open SQL Editor and run supabase/schema.sql.
-3. Add project URL and anon/public key to .env.local and Vercel environment variables.
-4. Enable and configure your chosen Auth provider.
-5. Assign moderator/admin roles manually after verifying each operator.
+## Admin setup
+New signups always receive the member role. After verifying an operator, assign the role manually from the Supabase SQL Editor. Example:
 
-## Current limitations
-- Forms are front-end validation previews. They do not yet submit or persist records.
-- Login is a UI preview; Auth screens and session handling still need implementation.
-- Donor lookup SQL function is prepared but is not yet called by the UI.
-- Request board and ranking do not yet load production records.
-- Admin/member dashboards are previews and are not protected by real authorization yet.
-- Do not deploy with real personal data until Auth, server-side validation, role policies, audit logging and privacy review are complete.
+UPDATE public.profiles SET role = 'admin' WHERE phone = '01XXXXXXXXX';
+
+Do not expose the Supabase service-role key in the browser or commit it to GitHub. Only the public anon key belongs in NEXT_PUBLIC_SUPABASE_ANON_KEY.
+
+## Current integration status
+- Donor search calls a consent-filtered RPC that returns only name, blood group and general area, never phone numbers.
+- Blood requests require an authenticated user and are stored through Supabase RLS.
+- Public request board uses a safe RPC that omits requester identity and contact phone.
+- Member dashboard reads the member's own profile and manages donor availability/consent.
+- Admin dashboard checks moderator/admin role and updates request status under RLS.
+- Ranking shows aggregate verified donation counts by district.
+- These features work only after Supabase project configuration, SQL setup and phone OTP provider configuration. They have not been tested against your live Supabase project yet.
 
 ## Privacy and safety
-- Public donor lookup returns only consented, verified donor display names and general areas; it never returns phone numbers.
-- Contact details and request contact numbers are not exposed through public table policies.
-- Do not store NID or birth registration numbers in public profiles or QR codes.
-- Mark donations completed only after verification.
+- Public donor lookup requires verified profile, availability and explicit public-listing consent.
+- Public views never return donor phone numbers or request contact numbers.
+- NID and birth registration numbers are not collected in public forms.
+- Donation completion must be verified by an authorized operator.
+- Do not use real patient data until policies, admin roles, logging and privacy requirements have been reviewed.
 - In medical emergencies, contact the hospital and qualified healthcare providers directly.
