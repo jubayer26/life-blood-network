@@ -286,3 +286,22 @@ grant execute on function public.list_branch_admin_candidates() to authenticated
 
 -- A member cannot promote themselves or change their own branch assignment.
 -- Super-admin bootstrap is intentionally a trusted one-time database operation.
+
+
+-- Remove PostgreSQL's default PUBLIC execution on exposed functions.
+-- Re-grant only the reviewed RPCs to their intended caller roles.
+revoke execute on all functions in schema public from public, anon;
+grant execute on function public.find_available_donors(text,text,text) to anon,authenticated;
+grant execute on function public.list_public_blood_requests() to anon,authenticated;
+grant execute on function public.get_public_ranking() to anon,authenticated;
+grant execute on function public.is_staff() to authenticated;
+grant execute on function public.is_super_admin() to authenticated;
+grant execute on function public.list_admin_members() to authenticated;
+grant execute on function public.set_member_verification(uuid,boolean) to authenticated;
+grant execute on function public.record_verified_donation(uuid,date,uuid) to authenticated;
+grant execute on function public.list_managed_branches() to authenticated;
+grant execute on function public.create_managed_branch(text,text,text,text) to authenticated;
+grant execute on function public.delete_managed_branch(uuid) to authenticated;
+grant execute on function public.assign_branch_admin(uuid,uuid,public.member_role) to authenticated;
+grant execute on function public.remove_branch_admin(uuid) to authenticated;
+grant execute on function public.list_branch_admin_candidates() to authenticated;
