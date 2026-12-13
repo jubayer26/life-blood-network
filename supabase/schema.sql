@@ -305,3 +305,94 @@ grant execute on function public.delete_managed_branch(uuid) to authenticated;
 grant execute on function public.assign_branch_admin(uuid,uuid,public.member_role) to authenticated;
 grant execute on function public.remove_branch_admin(uuid) to authenticated;
 grant execute on function public.list_branch_admin_candidates() to authenticated;
+
+
+-- Scope local administrators to their assigned district or upazila.
+create or replace function public.is_staff()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists(select 1 from public.profiles p where p.id=auth.uid()
+    and p.role in ('moderator','admin','super_admin','district_admin','upazila_admin'));
+$$;
+
+create or replace function public.can_manage_member(p_district text,p_upazila text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists(
+    select 1 from public.profiles p
+    left join public.branches b on b.id=p.managed_branch_id
+    where p.id=auth.uid() and (
+      p.role in ('admin','moderator','super_admin')
+      or (p.role='district_admin' and b.district=p_district and b.upazila is null)
+      or (p.role='upazila_admin' and b.district=p_district and b.upazila=p_upazila)
+    )
+  );
+$$;
+
+drop policy if exists "staff read profiles" on public.profiles;
+create policy "staff read profiles" on public.profiles for select to authenticated
+  using (public.can_manage_member(district,upazila));
+
+drop policy if exists "staff read requests" on public.blood_requests;
+create policy "staff read requests" on public.blood_requests for select to authenticated
+  using (public.can_manage_member(district,upazila));
+
+drop policy if exists "staff update requests" on public.blood_requests;
+create policy "staff update requests" on public.blood_requests for update to authenticated
+  using (public.can_manage_member(district,upazila))
+  with check (public.can_manage_member(district,upazila));
+
+drop policy if exists "staff read donations" on public.donation_records;
+create policy "staff read donations" on public.donation_records for select to authenticated
+  using (exists(select 1 from public.profiles p where p.id=donor_id and public.can_manage_member(p.district,p.upazila)));
+
+drop policy if exists "staff verify donations" on public.donation_records;
+create policy "staff verify donations" on public.donation_records for insert to authenticated
+  with check (exists(select 1 from public.profiles p where p.id=donor_id and public.can_manage_member(p.district,p.upazila)));
+
+create or replace function public.list_admin_members()
+returns table (user_id uuid,full_name text,district text,upazila text,is_verified boolean,blood_group text)
+language sql stable security definer set search_path = '' as $$
+  select p.id,p.full_name,p.district,p.upazila,p.is_verified,d.blood_group
+  from public.profiles p left join public.donor_profiles d on d.user_id=p.id
+  where public.can_manage_member(p.district,p.upazila)
+  order by p.created_at desc limit 200;
+$$;
+
+create or replace function public.set_member_verification(p_user_id uuid,p_verified boolean)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists(select 1 from public.profiles p where p.id=p_user_id and public.can_manage_member(p.district,p.upazila)) then
+    raise exception 'You do not manage this member location';
+  end if;
+  update public.profiles set is_verified=p_verified,updated_at=now() where id=p_user_id;
+  return found;
+end;
+$$;
+
+create or replace function public.record_verified_donation(p_donor_id uuid,p_donated_at date,p_request_id uuid default null)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare new_record_id uuid;
+begin
+  if not exists(select 1 from public.profiles p where p.id=p_donor_id and public.can_manage_member(p.district,p.upazila)) then
+    raise exception 'You do not manage this donor location';
+  end if;
+  if not exists(select 1 from public.profiles p where p.id=p_donor_id and p.is_verified=true) then
+    raise exception 'Donor must be verified before recording a donation';
+  end if;
+  insert into public.donation_records(donor_id,request_id,donated_at,verified_by,verified_at)
+  values(p_donor_id,p_request_id,p_donated_at,auth.uid(),now())
+  returning id into new_record_id;
+  update public.donor_profiles set last_donation_date=p_donated_at,updated_at=now() where user_id=p_donor_id;
+  return new_record_id;
+end;
+$$;
+
+revoke execute on function public.can_manage_member(text,text) from public,anon;
+grant execute on function public.can_manage_member(text,text) to authenticated;
+revoke execute on function public.is_staff() from public,anon;
+grant execute on function public.is_staff() to authenticated;
+revoke execute on function public.list_admin_members() from public,anon;
+grant execute on function public.list_admin_members() to authenticated;
+revoke execute on function public.set_member_verification(uuid,boolean) from public,anon;
+grant execute on function public.set_member_verification(uuid,boolean) to authenticated;
+revoke execute on function public.record_verified_donation(uuid,date,uuid) from public,anon;
+grant execute on function public.record_verified_donation(uuid,date,uuid) to authenticated;
