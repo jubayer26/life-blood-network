@@ -10,7 +10,7 @@ export default function PlatformForm({mode}:{mode:Mode}) {
  const [loading,setLoading]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(""),[donors,setDonors]=useState<Donor[]>([]);
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();setLoading(true);setMessage("");setError("");
-  const form=new FormData(e.currentTarget);
+  const formElement=e.currentTarget;const form=new FormData(formElement);
   try{
    const supabase=createSupabaseClient();
    if(mode==="donor"){
@@ -21,7 +21,7 @@ export default function PlatformForm({mode}:{mode:Mode}) {
     const {data:{user}}=await supabase.auth.getUser();
     if(!user){setError("আবেদন জমা দিতে আগে মোবাইল OTP দিয়ে লগইন করুন।");return;}
     const {error}=await supabase.from("blood_requests").insert({requester_id:user.id,blood_group:String(form.get("blood_group")),units:Number(form.get("units")),district:String(form.get("district")),hospital_name:String(form.get("hospital_name")),needed_at:new Date(String(form.get("needed_at"))+"T12:00:00").toISOString(),contact_phone:String(form.get("contact_phone")),note:String(form.get("note")||"")});
-    if(error)throw error;setMessage("আপনার আবেদন গ্রহণ করা হয়েছে। যাচাই শেষে আবেদন বোর্ডে প্রকাশ করা হবে।");e.currentTarget.reset();
+    if(error)throw error;setMessage("আপনার আবেদন গ্রহণ করা হয়েছে। যাচাই শেষে আবেদন বোর্ডে প্রকাশ করা হবে।");formElement.reset();
    }else{
     const phone=phoneE164(String(form.get("phone")));
     const {error}=await supabase.auth.signInWithOtp({phone,options:{data:{full_name:String(form.get("full_name")),phone:String(form.get("phone")),district:String(form.get("district")),upazila:String(form.get("upazila")),blood_group:String(form.get("blood_group")||""),is_donor:String(form.get("member_type")).includes("রক্তদাতা")}}});
