@@ -96,8 +96,8 @@ create policy "branches public read" on public.branches for select to anon, auth
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, full_name, phone)
-  values (new.id, coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), 'New member'), nullif(new.raw_user_meta_data ->> 'phone', ''));
+  insert into public.profiles (id, full_name, phone, district, upazila)
+  values (new.id, coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), 'New member'), nullif(new.raw_user_meta_data ->> 'phone', ''), nullif(new.raw_user_meta_data ->> 'district', ''), nullif(new.raw_user_meta_data ->> 'upazila', ''));
   return new;
 end;
 $$;
@@ -127,3 +127,25 @@ create policy "staff read requests" on public.blood_requests for select to authe
 create policy "staff update requests" on public.blood_requests for update to authenticated using (public.is_staff()) with check (public.is_staff());
 create policy "staff read donations" on public.donation_records for select to authenticated using (public.is_staff());
 create policy "staff verify donations" on public.donation_records for insert to authenticated with check (public.is_staff());
+
+
+-- Public request board omits contact_phone and requester identity.
+create or replace function public.list_public_blood_requests()
+returns table (id uuid,blood_group text,units smallint,district text,upazila text,hospital_name text,needed_at timestamptz,status public.request_status,created_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+ select r.id,r.blood_group,r.units,r.district,r.upazila,r.hospital_name,r.needed_at,r.status,r.created_at
+ from public.blood_requests r where r.status in ('open','accepted','in_progress') and r.needed_at >= now() - interval '2 days'
+ order by r.needed_at asc limit 100;
+$$;
+grant execute on function public.list_public_blood_requests() to anon,authenticated;
+
+-- Aggregate ranking avoids publishing personal donor identities.
+create or replace function public.get_public_ranking()
+returns table (district text,verified_donations bigint)
+language sql stable security definer set search_path = '' as $$
+ select p.district,count(*)::bigint
+ from public.donation_records d join public.profiles p on p.id=d.donor_id
+ where d.verified_at is not null and p.district is not null
+ group by p.district order by count(*) desc limit 64;
+$$;
+grant execute on function public.get_public_ranking() to anon,authenticated;
