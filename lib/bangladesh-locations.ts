@@ -1,4 +1,5 @@
-// Bangladesh administrative locations. Dataset: sohag-pro/BD-JSON.
+// Bangladesh administrative geography. Source: iqbalhasandev/bangladesh-geo-json (MIT License).
+// 8 divisions, 64 districts, 495 upazilas. Names are stored in Bangla.
 export const divisions = [
   {
     "name": "চট্টগ্রাম",
@@ -171,7 +172,7 @@ export const upazilasByDistrict: Record<string, string[]> = {
   "চাঁদপুর": [
     "হাইমচর",
     "কচুয়া",
-    "শাহরাস্তি\t",
+    "শাহরাস্তি",
     "চাঁদপুর সদর",
     "মতলব দক্ষিণ",
     "হাজীগঞ্জ",
@@ -210,7 +211,8 @@ export const upazilasByDistrict: Record<string, string[]> = {
     "মহেশখালী",
     "পেকুয়া",
     "রামু",
-    "টেকনাফ"
+    "টেকনাফ",
+    "ঈদগাঁও"
   ],
   "খাগড়াছড়ি": [
     "খাগড়াছড়ি সদর",
@@ -414,7 +416,7 @@ export const upazilasByDistrict: Record<string, string[]> = {
     "পিরোজপুর সদর",
     "নাজিরপুর",
     "কাউখালী",
-    "জিয়ানগর",
+    "ইন্দুরকানী",
     "ভান্ডারিয়া",
     "মঠবাড়ীয়া",
     "নেছারাবাদ"
@@ -433,7 +435,7 @@ export const upazilasByDistrict: Record<string, string[]> = {
   ],
   "ভোলা": [
     "ভোলা সদর",
-    "বোরহান উদ্দিন",
+    "বোরহানউদ্দিন",
     "চরফ্যাশন",
     "দৌলতখান",
     "মনপুরা",
@@ -480,11 +482,12 @@ export const upazilasByDistrict: Record<string, string[]> = {
     "লাখাই",
     "চুনারুঘাট",
     "হবিগঞ্জ সদর",
-    "মাধবপুর"
+    "মাধবপুর",
+    "শায়েস্তাগঞ্জ"
   ],
   "সুনামগঞ্জ": [
     "সুনামগঞ্জ সদর",
-    "দক্ষিণ সুনামগঞ্জ",
+    "শান্তিগঞ্জ",
     "বিশ্বম্ভরপুর",
     "ছাতক",
     "জগন্নাথপুর",
@@ -493,7 +496,8 @@ export const upazilasByDistrict: Record<string, string[]> = {
     "ধর্মপাশা",
     "জামালগঞ্জ",
     "শাল্লা",
-    "দিরাই"
+    "দিরাই",
+    "মধ্যনগর"
   ],
   "নরসিংদী": [
     "বেলাবো",
@@ -589,7 +593,8 @@ export const upazilasByDistrict: Record<string, string[]> = {
     "মাদারীপুর সদর",
     "শিবচর",
     "কালকিনি",
-    "রাজৈর"
+    "রাজৈর",
+    "ডাসার"
   ],
   "গোপালগঞ্জ": [
     "গোপালগঞ্জ সদর",
