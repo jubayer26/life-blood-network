@@ -187,3 +187,102 @@ begin
 end;
 $$;
 grant execute on function public.record_verified_donation(uuid,date,uuid) to authenticated;
+
+
+-- Hierarchical branch administration: only super_admin can create/delete branches
+-- or assign district/upazila administrators.
+alter type public.member_role add value if not exists 'super_admin';
+alter type public.member_role add value if not exists 'district_admin';
+alter type public.member_role add value if not exists 'upazila_admin';
+
+alter table public.profiles
+  add column if not exists managed_branch_id uuid references public.branches(id) on delete set null;
+
+create unique index if not exists branches_location_unique_idx
+  on public.branches (district, coalesce(upazila, ''));
+
+create or replace function public.is_super_admin()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='super_admin');
+$$;
+
+create or replace function public.list_managed_branches()
+returns table(id uuid,division text,district text,upazila text,branch_name text,is_active boolean)
+language sql stable security definer set search_path = '' as $$
+  select b.id,b.division,b.district,b.upazila,b.branch_name,b.is_active
+  from public.branches b
+  where public.is_super_admin()
+  order by b.division,b.district,b.upazila nulls first;
+$$;
+
+create or replace function public.create_managed_branch(
+  p_division text,p_district text,p_upazila text,p_branch_name text
+) returns uuid language plpgsql security definer set search_path = '' as $$
+declare v_id uuid;
+begin
+  if not public.is_super_admin() then raise exception 'Super admin permission required'; end if;
+  if nullif(trim(p_division),'') is null or nullif(trim(p_district),'') is null or nullif(trim(p_branch_name),'') is null then
+    raise exception 'Division, district and branch name are required';
+  end if;
+  insert into public.branches(division,district,upazila,branch_name,is_active)
+  values(trim(p_division),trim(p_district),nullif(trim(coalesce(p_upazila,'')),''),trim(p_branch_name),true)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+create or replace function public.delete_managed_branch(p_branch_id uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_super_admin() then raise exception 'Super admin permission required'; end if;
+  update public.profiles set role='member',managed_branch_id=null,updated_at=now()
+    where managed_branch_id=p_branch_id and role in ('district_admin','upazila_admin','moderator','admin');
+  delete from public.branches where id=p_branch_id;
+  return found;
+end;
+$$;
+
+create or replace function public.assign_branch_admin(
+  p_user_id uuid,p_branch_id uuid,p_role public.member_role
+) returns boolean language plpgsql security definer set search_path = '' as $$
+declare v_branch public.branches%rowtype;
+begin
+  if not public.is_super_admin() then raise exception 'Super admin permission required'; end if;
+  if p_role not in ('district_admin','upazila_admin') then raise exception 'Only district_admin or upazila_admin can be assigned here'; end if;
+  select * into v_branch from public.branches where id=p_branch_id and is_active=true;
+  if not found then raise exception 'Active branch not found'; end if;
+  if p_role='district_admin' and v_branch.upazila is not null then raise exception 'District admin must be assigned to a district-level branch'; end if;
+  if p_role='upazila_admin' and v_branch.upazila is null then raise exception 'Upazila admin must be assigned to an upazila-level branch'; end if;
+  update public.profiles set role=p_role,managed_branch_id=p_branch_id,updated_at=now() where id=p_user_id;
+  return found;
+end;
+$$;
+
+create or replace function public.remove_branch_admin(p_user_id uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_super_admin() then raise exception 'Super admin permission required'; end if;
+  update public.profiles set role='member',managed_branch_id=null,updated_at=now()
+  where id=p_user_id and role in ('district_admin','upazila_admin');
+  return found;
+end;
+$$;
+
+create or replace function public.list_branch_admin_candidates()
+returns table(user_id uuid,full_name text,phone text,district text,upazila text,role public.member_role,managed_branch_id uuid)
+language sql stable security definer set search_path = '' as $$
+  select p.id,p.full_name,p.phone,p.district,p.upazila,p.role,p.managed_branch_id
+  from public.profiles p where public.is_super_admin()
+  order by p.created_at desc limit 500;
+$$;
+
+grant execute on function public.is_super_admin() to authenticated;
+grant execute on function public.list_managed_branches() to authenticated;
+grant execute on function public.create_managed_branch(text,text,text,text) to authenticated;
+grant execute on function public.delete_managed_branch(uuid) to authenticated;
+grant execute on function public.assign_branch_admin(uuid,uuid,public.member_role) to authenticated;
+grant execute on function public.remove_branch_admin(uuid) to authenticated;
+grant execute on function public.list_branch_admin_candidates() to authenticated;
+
+-- A member cannot promote themselves or change their own branch assignment.
+-- Super-admin bootstrap is intentionally a trusted one-time database operation.
