@@ -76,7 +76,7 @@ alter table public.branches enable row level security;
 -- Members can read/update only their own profile. Admin role must be assigned
 -- manually by a trusted operator; never accept role from a public signup form.
 create policy "profile read own" on public.profiles for select to authenticated using (auth.uid() = id);
-create policy "profile update own" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id and role = 'member');
+-- Profile fields are not directly writable by members; trusted functions handle verification.
 create policy "donor read own" on public.donor_profiles for select to authenticated using (auth.uid() = user_id);
 create policy "donor manage own" on public.donor_profiles for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "request read own" on public.blood_requests for select to authenticated using (auth.uid() = requester_id);
@@ -134,7 +134,7 @@ create or replace function public.list_public_blood_requests()
 returns table (id uuid,blood_group text,units smallint,district text,upazila text,hospital_name text,needed_at timestamptz,status public.request_status,created_at timestamptz)
 language sql stable security definer set search_path = '' as $$
  select r.id,r.blood_group,r.units,r.district,r.upazila,r.hospital_name,r.needed_at,r.status,r.created_at
- from public.blood_requests r where r.status in ('open','accepted','in_progress') and r.needed_at >= now() - interval '2 days'
+ from public.blood_requests r where r.status in ('open','accepted','in_progress') and r.verified_at is not null and r.needed_at >= now() - interval '2 days'
  order by r.needed_at asc limit 100;
 $$;
 grant execute on function public.list_public_blood_requests() to anon,authenticated;
@@ -165,8 +165,8 @@ grant execute on function public.list_admin_members() to authenticated;
 create or replace function public.set_member_verification(p_user_id uuid,p_verified boolean)
 returns boolean language plpgsql security definer set search_path = '' as $$
 begin
-  if not exists(select 1 from public.profiles where id=auth.uid() and role='admin') then
-    raise exception 'Only an administrator can verify members';
+  if not public.is_staff() then
+    raise exception 'Staff permission required to verify members';
   end if;
   update public.profiles set is_verified=p_verified,updated_at=now() where id=p_user_id;
   return found;
