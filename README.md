@@ -56,3 +56,12 @@ Do not expose the Supabase service-role key in the browser or commit it to GitHu
 - Donation completion must be verified by an authorized operator.
 - Do not use real patient data until policies, admin roles, logging and privacy requirements have been reviewed.
 - In medical emergencies, contact the hospital and qualified healthcare providers directly.
+
+
+## Admin portal setup
+
+- Member login: `/login`
+- Admin / district / upazila login: `/admin/login`
+- Root Super Admin login: `/super-admin/login`
+- Only a trusted operator should promote the first Super Admin. After the owner's phone account is registered, use the one-time template in `supabase/bootstrap-super-admin.sql` in the Supabase SQL Editor, replacing the E.164 phone placeholder with the owner's number. Never grant this role from a public signup form.
+- Super Admin can create/delete branches and assign district/upazila admins. District and upazila admin data access is scoped by the assigned branch location.
