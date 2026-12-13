@@ -1,0 +1,2 @@
+import PlatformForm from "../../components/PlatformForm";
+export default function RegisterPage(){return <main><section className="page-hero"><div className="container"><span className="eyebrow">BECOME A MEMBER</span><h1>নেটওয়ার্কে যুক্ত হোন</h1><p className="lead">রক্তদাতা বা স্বেচ্ছাসেবক হিসেবে LIFE BLOOD NETWORK-এর সঙ্গে যুক্ত হওয়ার আবেদন করুন।</p></div></section><section className="section"><div className="container"><PlatformForm mode="register"/></div></section></main>}
