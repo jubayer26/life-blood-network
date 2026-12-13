@@ -81,7 +81,7 @@ create policy "donor read own" on public.donor_profiles for select to authentica
 create policy "donor manage own" on public.donor_profiles for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "request read own" on public.blood_requests for select to authenticated using (auth.uid() = requester_id);
 create policy "request create" on public.blood_requests for insert to authenticated with check (auth.uid() = requester_id);
-create policy "request update own while open" on public.blood_requests for update to authenticated using (auth.uid() = requester_id and status = 'open') with check (auth.uid() = requester_id);
+create policy "request update own while open" on public.blood_requests for update to authenticated using (auth.uid() = requester_id and status = 'open') with check (auth.uid() = requester_id and status = 'open');
 create policy "donation read own" on public.donation_records for select to authenticated using (auth.uid() = donor_id);
 create policy "branches public read" on public.branches for select to anon, authenticated using (is_active = true);
 
