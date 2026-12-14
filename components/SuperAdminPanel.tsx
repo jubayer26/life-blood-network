@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState,type FormEvent} from "react";
-import {createSupabaseClient} from "../lib/supabase";
+import {createSupabaseClient} from "../lib/supabase";\nimport AnalyticsOverview from "./AnalyticsOverview";
 type Branch={id:string;division:string;district:string;upazila:string|null;branch_name:string;is_active:boolean};
 type Candidate={user_id:string;full_name:string;phone:string|null;district:string|null;upazila:string|null;role:string;managed_branch_id:string|null};
 export default function SuperAdminPanel(){
